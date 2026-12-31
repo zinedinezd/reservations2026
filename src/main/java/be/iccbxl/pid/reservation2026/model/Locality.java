@@ -1,9 +1,12 @@
 package be.iccbxl.pid.reservation2026.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -14,6 +17,9 @@ public class Locality {
     private Long id;
     private String postalCode;
     private String locality;
+
+    @OneToMany(targetEntity=Location.class, mappedBy="locality")
+    private List<Location> locations = new ArrayList<>();
 
     protected Locality() { }
 
@@ -40,6 +46,31 @@ public class Locality {
 
     public void setLocality(String locality) {
         this.locality = locality;
+    }
+
+    public List<Location> getLocations() {
+        return locations;
+    }
+
+    public Locality addLocation(Location location) {
+        if (!this.locations.contains(location)) {
+            this.locations.add(location);
+            location.setLocality(this);
+        }
+
+        return this;
+    }
+
+    public Locality removeLocation(Location location) {
+        if (this.locations.contains(location)) {
+            this.locations.remove(location);
+
+            if (this.equals(location.getLocality())) {
+                location.setLocality(null);
+            }
+        }
+
+        return this;
     }
 
     @Override
