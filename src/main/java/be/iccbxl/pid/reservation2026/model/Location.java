@@ -1,5 +1,7 @@
 package be.iccbxl.pid.reservation2026.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import com.github.slugify.Slugify;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -29,6 +32,9 @@ public class Location {
 
     private String website;
     private String phone;
+
+    @OneToMany(targetEntity=Show.class, mappedBy="location")
+    private List<Show> shows = new ArrayList<>();
 
     protected Location() { }
 
@@ -111,10 +117,35 @@ public class Location {
         this.phone = phone;
     }
 
+    public List<Show> getShows() {
+        return shows;
+    }
+
+    public Location addShow(Show show) {
+        if (!this.shows.contains(show)) {
+            this.shows.add(show);
+            show.setLocation(this);
+        }
+
+        return this;
+    }
+
+    public Location removeShow(Show show) {
+        if (this.shows.contains(show)) {
+            this.shows.remove(show);
+
+            if (this.equals(show.getLocation())) {
+                show.setLocation(null);
+            }
+        }
+
+        return this;
+    }
+
     @Override
     public String toString() {
         return "Location [id=" + id + ", slug=" + slug + ", designation=" + designation
                 + ", address=" + address + ", locality=" + locality + ", website="
-                + website + ", phone=" + phone + "]";
+                + website + ", phone=" + phone + ", shows=" + shows.size() + "]";
     }
 }
